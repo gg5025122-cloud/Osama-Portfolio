@@ -1,0 +1,451 @@
+/* ========================================
+   Linear / Swiss Control Room Dashboard
+======================================== */
+
+.dashboard-shell {
+    --dash-bg: #f4f1ea;
+    --dash-panel: #faf8f3;
+    --dash-subtle: #eeeae0;
+    --dash-border: #d5cec0;
+    --dash-border-strong: #b9b09f;
+    --dash-text: #12110f;
+    --dash-text-secondary: #2e2a24;
+    --dash-muted: #5c564c;
+    --dash-sidebar: #ece7dc;
+    --dash-hover: #e5dfd1;
+    --dash-topbar: #f4f1ea;
+
+    --dash-accent: #2563eb;
+    --dash-accent-strong: #1d4ed8;
+    --dash-accent-soft: rgba(37, 99, 235, 0.09);
+    --dash-accent-border: rgba(37, 99, 235, 0.34);
+
+    --dash-indigo: #3f3a34;
+    --dash-blue: #2563eb;
+    --dash-amber: #b47d16;
+    --dash-red: #b91c1c;
+
+    --dash-success: #047857;
+    --dash-danger: #b91c1c;
+    --dash-warning: #9c6b12;
+    --dash-info: #1d4ed8;
+    --dash-primary: #d9411e;
+
+    background-color: var(--dash-bg);
+    color: var(--dash-text);
+    color-scheme: light;
+}
+
+.dashboard-shell[data-dashboard-theme="dark"] {
+    --dash-bg: #0c0b0a;
+    --dash-panel: #141210;
+    --dash-subtle: #1b1815;
+    --dash-border: #2a2622;
+    --dash-border-strong: #3d3730;
+    --dash-text: #f5f2eb;
+    --dash-text-secondary: #d5cfc3;
+    --dash-muted: #938b7f;
+    --dash-sidebar: #100e0d;
+    --dash-hover: #211d1a;
+    --dash-topbar: #0c0b0a;
+
+    --dash-accent: #6366f1;
+    --dash-accent-strong: #818cf8;
+    --dash-accent-soft: rgba(99, 102, 241, 0.14);
+    --dash-accent-border: rgba(129, 140, 248, 0.42);
+
+    --dash-success: #4ade80;
+    --dash-danger: #ff6b6b;
+    --dash-warning: #e5a93c;
+    --dash-info: #60a5fa;
+    --dash-primary: #f05a36;
+
+    color-scheme: dark;
+}
+
+
+/* ========================================
+   Structural Shell & Panels
+======================================== */
+
+.dashboard-sidebar {
+    background-color: var(--dash-sidebar);
+    border-inline-end: 1px solid var(--dash-border);
+}
+
+.dashboard-topbar-inner {
+    background-color: var(--dash-topbar);
+    border-bottom: 1px solid var(--dash-border);
+}
+
+.dashboard-panel {
+    background-color: var(--dash-panel);
+    border: 1px solid var(--dash-border);
+    border-radius: 0.25rem;
+}
+
+/* Dark Mode Safety Overrides */
+.dashboard-shell[data-dashboard-theme="dark"]
+:is(.dashboard-content, .dashboard-header, .dashboard-footer)
+.bg-white {
+    background-color: var(--dash-panel);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"]
+:is(.dashboard-content, .dashboard-header, .dashboard-footer)
+:is(.bg-slate-50, .bg-slate-100) {
+    background-color: var(--dash-subtle);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"]
+:is(.dashboard-content, .dashboard-header, .dashboard-footer)
+:is(.border-slate-100, .border-slate-200, .border-slate-300) {
+    border-color: var(--dash-border);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"]
+:is(.dashboard-content, .dashboard-header, .dashboard-footer)
+:is(.text-slate-900, .text-slate-800, .text-slate-700) {
+    color: var(--dash-text);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"]
+:is(.dashboard-content, .dashboard-header, .dashboard-footer)
+:is(.text-slate-600, .text-slate-500) {
+    color: var(--dash-muted);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"]
+.dashboard-content
+.divide-slate-100 > :not(:last-child) {
+    border-color: var(--dash-border);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"]
+:is(.dashboard-content, .dashboard-header)
+:is(.hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover) {
+    background-color: var(--dash-hover);
+}
+
+
+/* ========================================
+   Cards
+======================================== */
+
+.dashboard-shell [data-ui="card"] {
+    background-color: var(--dash-panel);
+    border-color: var(--dash-border);
+    border-radius: 0.25rem;
+    box-shadow: none;
+}
+
+.dashboard-shell [data-ui="card"] > header,
+.dashboard-shell [data-ui="card"] > footer {
+    border-color: var(--dash-border);
+}
+
+.dashboard-shell [data-ui="card"] h2 {
+    color: var(--dash-text);
+    font-family: var(--font-display);
+}
+
+
+/* ========================================
+   Tables — High-Density Swiss Ledger
+======================================== */
+
+.dashboard-shell [data-ui="table"] {
+    background-color: var(--dash-panel);
+    border-color: var(--dash-border);
+    border-radius: 0.25rem;
+    box-shadow: none;
+}
+
+.dashboard-shell [data-ui="table"] thead {
+    background-color: var(--dash-subtle);
+    border-color: var(--dash-border);
+}
+
+.dashboard-shell [data-ui="table"] th {
+    color: var(--dash-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+html[lang="ar"] .dashboard-shell [data-ui="table"] th {
+    font-family: var(--font-arabic);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.78rem;
+}
+
+.dashboard-shell [data-ui="table"] tbody {
+    color: var(--dash-text);
+}
+
+.dashboard-shell [data-ui="table"] tbody > tr {
+    border-color: var(--dash-border);
+    transition: background-color 140ms ease;
+}
+
+.dashboard-shell [data-ui="table"] tbody > tr:hover {
+    background-color: var(--dash-hover);
+}
+
+
+/* ========================================
+   Buttons — Crisp Rectangular Vermilion
+======================================== */
+
+.dashboard-shell [data-ui="button"] {
+    background: var(--dash-accent);
+    color: #ffffff;
+    border-radius: 0.25rem;
+    box-shadow: none;
+    font-weight: 600;
+    transition: background-color 150ms ease, filter 150ms ease;
+}
+
+.dashboard-shell [data-ui="button"]:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.dashboard-shell [data-ui="button"]:focus-visible {
+    outline: 2px solid var(--dash-accent);
+    outline-offset: 2px;
+}
+
+.dashboard-shell [data-ui="button"][data-variant="secondary"],
+.dashboard-shell [data-ui="button"][data-variant="outline"] {
+    background: transparent;
+    border: 1px solid var(--dash-border-strong);
+    color: var(--dash-text);
+    box-shadow: none;
+}
+
+.dashboard-shell [data-ui="button"][data-variant="secondary"]:hover:not(:disabled),
+.dashboard-shell [data-ui="button"][data-variant="outline"]:hover:not(:disabled) {
+    background: var(--dash-hover);
+    border-color: var(--dash-text);
+    filter: none;
+}
+
+.dashboard-shell [data-ui="button"][data-variant="danger"] {
+    background: #b91c1c;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.dashboard-shell [data-ui="button"][data-variant="danger"]:hover:not(:disabled) {
+    background: #991b1b;
+}
+
+
+/* ========================================
+   Badges & Alerts
+======================================== */
+
+.dashboard-shell [data-ui="badge"] {
+    --ui-tone: var(--dash-muted);
+}
+
+.dashboard-shell [data-ui="alert"] {
+    --ui-tone: var(--dash-info);
+}
+
+.dashboard-shell [data-variant="success"]:is([data-ui="badge"], [data-ui="alert"]) {
+    --ui-tone: var(--dash-success);
+}
+
+.dashboard-shell [data-variant="warning"]:is([data-ui="badge"], [data-ui="alert"]) {
+    --ui-tone: var(--dash-warning);
+}
+
+.dashboard-shell [data-variant="danger"]:is([data-ui="badge"], [data-ui="alert"]) {
+    --ui-tone: var(--dash-danger);
+}
+
+.dashboard-shell [data-variant="info"]:is([data-ui="badge"], [data-ui="alert"]) {
+    --ui-tone: var(--dash-info);
+}
+
+.dashboard-shell [data-variant="primary"]:is([data-ui="badge"], [data-ui="alert"]) {
+    --ui-tone: var(--dash-primary);
+}
+
+.dashboard-shell [data-ui="badge"] {
+    background-color: color-mix(in srgb, var(--ui-tone) 11%, var(--dash-panel));
+    border: 1px solid color-mix(in srgb, var(--ui-tone) 32%, transparent);
+    color: var(--ui-tone);
+    border-radius: 0.2rem;
+    padding: 0.2rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+html[lang="ar"] .dashboard-shell [data-ui="badge"] {
+    font-family: var(--font-arabic);
+    font-size: 0.72rem;
+}
+
+.dashboard-shell [data-ui="alert"] {
+    background-color: color-mix(in srgb, var(--ui-tone) 9%, var(--dash-panel));
+    border-color: color-mix(in srgb, var(--ui-tone) 36%, var(--dash-border));
+    color: var(--ui-tone);
+    border-radius: 0.25rem;
+}
+
+
+/* ========================================
+   Form Fields & Dropzones
+======================================== */
+
+.dashboard-shell :is(input, select, textarea)[data-ui="field"] {
+    background-color: var(--dash-bg);
+    color: var(--dash-text);
+    border-color: var(--dash-border);
+    border-radius: 0.25rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dashboard-shell :is(input, textarea)[data-ui="field"]::placeholder {
+    color: var(--dash-muted);
+}
+
+.dashboard-shell :is(input, select, textarea)[data-ui="field"]:focus {
+    border-color: var(--dash-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--dash-accent) 18%, transparent);
+}
+
+.dashboard-shell [data-ui="field"][aria-invalid="true"] {
+    border-color: var(--dash-danger);
+}
+
+.dashboard-shell [data-ui="field-error"] {
+    color: var(--dash-danger);
+}
+
+.dashboard-shell [data-ui="checkbox"] {
+    accent-color: #d9411e;
+}
+
+.dashboard-shell .dashboard-content :is(a, button):is(.bg-teal-600, .bg-emerald-600, .bg-indigo-600) {
+    background-color: var(--dash-accent);
+    color: #ffffff;
+    border-radius: 0.25rem;
+    box-shadow: none;
+}
+
+.dashboard-shell .dashboard-content :is(a, button):is(.bg-teal-600, .bg-emerald-600, .bg-indigo-600):hover {
+    filter: brightness(1.08);
+}
+
+.dashboard-shell .dashboard-content :is(a, button):is(.text-indigo-600, .text-indigo-700, .text-teal-500, .text-teal-600) {
+    color: var(--dash-accent);
+}
+
+.dashboard-shell[data-dashboard-theme="dark"] .dashboard-content :is(a, button):is(.text-red-600, .text-red-700) {
+    color: var(--dash-danger);
+}
+
+.dashboard-shell[data-dashboard-theme] .dashboard-content :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="search"],
+    select,
+    textarea
+) {
+    background-color: var(--dash-bg);
+    border-color: var(--dash-border);
+    color: var(--dash-text);
+    border-radius: 0.25rem;
+}
+
+.dashboard-shell[data-dashboard-theme] .dashboard-content :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="search"],
+    select,
+    textarea
+):focus {
+    border-color: var(--dash-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--dash-accent) 18%, transparent);
+    outline: none;
+}
+
+.dashboard-shell .dashboard-content :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: #d9411e;
+}
+
+.dashboard-shell .dashboard-content input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 0.85rem;
+    border: 1px dashed var(--dash-border-strong);
+    border-radius: 0.25rem;
+    background-color: var(--dash-bg);
+    color: var(--dash-muted);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.dashboard-shell .dashboard-content input[type="file"]:hover {
+    border-color: var(--dash-accent);
+    background-color: var(--dash-accent-soft);
+}
+
+.dashboard-shell .dashboard-content input[type="file"]::file-selector-button {
+    padding: 0.45rem 0.9rem;
+    margin-inline-end: 0.85rem;
+    border: 0;
+    border-radius: 0.2rem;
+    background-color: var(--dash-accent);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dashboard-shell[data-dashboard-theme] .dashboard-content :is(input, select, textarea):is([aria-invalid="true"], .border-red-500) {
+    border-color: var(--dash-danger);
+}
+
+/* Modal Dialog */
+.dashboard-shell [data-ui="modal"] {
+    background-color: var(--dash-panel);
+    color: var(--dash-text);
+    border-color: var(--dash-border-strong);
+    border-radius: 0.25rem;
+    width: min(32rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    box-shadow: 0 28px 70px -18px rgb(0 0 0 / 0.55);
+}
+
+.dashboard-shell [data-ui="modal"]::backdrop {
+    background-color: rgb(12 11 10 / 0.72);
+}
+
+.dashboard-shell [data-ui="modal"] > header,
+.dashboard-shell [data-ui="modal"] > footer {
+    border-color: var(--dash-border);
+}

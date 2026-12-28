@@ -1,0 +1,1349 @@
+﻿===== DATABASE MIGRATIONS =====
+
+===== 0001_01_01_000000_create_users_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->rememberToken();
+            $table->timestamps();
+        });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('sessions');
+    }
+};
+
+===== 0001_01_01_000001_create_cache_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cache', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration')->index();
+        });
+
+        Schema::create('cache_locks', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->string('owner');
+            $table->integer('expiration')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cache');
+        Schema::dropIfExists('cache_locks');
+    }
+};
+
+===== 0001_01_01_000002_create_jobs_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('queue')->index();
+            $table->longText('payload');
+            $table->unsignedTinyInteger('attempts');
+            $table->unsignedInteger('reserved_at')->nullable();
+            $table->unsignedInteger('available_at');
+            $table->unsignedInteger('created_at');
+        });
+
+        Schema::create('job_batches', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->string('name');
+            $table->integer('total_jobs');
+            $table->integer('pending_jobs');
+            $table->integer('failed_jobs');
+            $table->longText('failed_job_ids');
+            $table->mediumText('options')->nullable();
+            $table->integer('cancelled_at')->nullable();
+            $table->integer('created_at');
+            $table->integer('finished_at')->nullable();
+        });
+
+        Schema::create('failed_jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('uuid')->unique();
+            $table->text('connection');
+            $table->text('queue');
+            $table->longText('payload');
+            $table->longText('exception');
+            $table->timestamp('failed_at')->useCurrent();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('jobs');
+        Schema::dropIfExists('job_batches');
+        Schema::dropIfExists('failed_jobs');
+    }
+};
+
+===== 2026_12_16_201408_create_profiles_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('profiles', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('user_id')
+                ->unique()
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->string('job_title');
+            $table->text('bio')->nullable();
+            $table->string('avatar')->nullable();
+            $table->string('cv_file')->nullable();
+            $table->string('phone', 30)->nullable();
+            $table->string('location')->nullable();
+            $table->boolean('is_available_for_hire')->default(true);
+
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('profiles');
+    }
+};
+
+===== 2026_12_16_203126_create_skills_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('skills', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->string('icon')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('skills');
+    }
+};
+
+===== 2026_12_16_203155_create_profile_skill_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('profile_skill', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('profile_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('skill_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->unsignedTinyInteger('proficiency')->default(80);
+
+            $table->timestamps();
+
+            $table->unique(['profile_id', 'skill_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('profile_skill');
+    }
+};
+
+===== 2026_12_16_205032_create_categories_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('categories');
+    }
+};
+
+===== 2026_12_16_205050_create_projects_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('projects', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('user_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('category_id')
+                ->constrained()
+                ->restrictOnDelete();
+
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->string('summary', 500);
+            $table->text('description');
+            $table->string('thumbnail')->nullable();
+            $table->string('demo_url')->nullable();
+            $table->string('repo_url')->nullable();
+            $table->date('completed_at')->nullable();
+            $table->boolean('is_featured')->default(false);
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('projects');
+    }
+};
+
+===== 2026_12_16_205104_create_project_images_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+   public function up(): void
+    {
+        Schema::create('project_images', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('project_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->string('image_path');
+            $table->string('caption')->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('project_images');
+    }
+};
+
+===== 2026_12_16_205117_create_technologies_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('technologies', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->string('slug')->unique();
+            $table->string('color', 20)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('technologies');
+    }
+};
+
+===== 2026_12_16_205134_create_project_technology_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+   public function up(): void
+    {
+        Schema::create('project_technology', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('project_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->foreignId('technology_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->timestamps();
+
+            $table->unique(['project_id', 'technology_id']);
+        });
+    }
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('project_technology');
+    }
+};
+
+===== 2026_12_17_184452_add_is_admin_to_users_table.php =====
+
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->boolean('is_admin')->default(false);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('is_admin');
+        });
+    }
+};
+
+===== 2026_12_17_193006_create_experiences_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('experiences', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('company_name');
+            $table->string('role');
+            $table->string('location')->nullable();
+            $table->date('start_date');
+            $table->date('end_date')->nullable();
+            $table->boolean('is_current')->default(false);
+            $table->text('description')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('experiences');
+    }
+};
+
+===== 2026_12_17_193007_create_certificates_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('certificates', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('title');
+            $table->string('issuer');
+            $table->date('issue_date');
+            $table->string('credential_id')->nullable();
+            $table->string('credential_url')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('certificates');
+    }
+};
+
+===== 2026_12_17_193007_create_educations_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('educations', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('institution');
+            $table->string('degree');
+            $table->string('field_of_study');
+            $table->date('start_date');
+            $table->date('end_date')->nullable();
+            $table->string('grade', 50)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('educations');
+    }
+};
+
+===== 2026_12_17_193008_create_social_links_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('social_links', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('platform', 50);
+            $table->string('url');
+            $table->string('icon')->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('social_links');
+    }
+};
+
+===== 2026_12_17_193009_create_contact_messages_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('contact_messages', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email');
+            $table->string('phone', 30)->nullable();
+            $table->string('subject');
+            $table->text('message');
+            $table->string('status', 30)->default('new')->index();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('contact_messages');
+    }
+};
+
+===== 2026_12_17_193010_create_settings_table.php =====
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('settings', function (Blueprint $table) {
+            $table->id();
+            $table->string('key')->unique();
+            $table->text('value')->nullable();
+            $table->string('group', 50)->default('general')->index();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('settings');
+    }
+};
+
+===== MODELS =====
+
+===== Category.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Category extends Model
+{
+    protected $fillable = [
+        'name',
+        'slug',
+        'description',
+    ];
+
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+}
+
+===== Certificate.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Certificate extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'title',
+        'issuer',
+        'issue_date',
+        'credential_id',
+        'credential_url',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'issue_date' => 'date',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+===== ContactMessage.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+class ContactMessage extends Model
+{
+    public const STATUS_NEW = 'new';
+    public const STATUS_READ = 'read';
+    public const STATUS_IN_PROGRESS = 'in_progress';
+    public const STATUS_REPLIED = 'replied';
+    public const STATUS_ARCHIVED = 'archived';
+
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'subject',
+        'message',
+        'status',
+    ];
+
+    public function scopeByStatus(
+        Builder $query,
+        string $status
+    ): Builder {
+        return $query->where('status', $status);
+    }
+
+    public function markAsRead(): void
+    {
+        if ($this->status === self::STATUS_NEW) {
+            $this->update([
+                'status' => self::STATUS_READ,
+            ]);
+        }
+    }
+}
+
+===== Education.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Education extends Model
+{
+    protected $table = 'educations';
+
+    protected $fillable = [
+        'user_id',
+        'institution',
+        'degree',
+        'field_of_study',
+        'start_date',
+        'end_date',
+        'grade',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+===== Experience.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Experience extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'company_name',
+        'role',
+        'location',
+        'start_date',
+        'end_date',
+        'is_current',
+        'description',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'is_current' => 'boolean',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+===== Profile.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Profile extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'job_title',
+        'bio',
+        'avatar',
+        'cv_file',
+        'phone',
+        'location',
+        'is_available_for_hire',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_available_for_hire' => 'boolean',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+    public function skills(): BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class)
+            ->withPivot('proficiency')
+            ->withTimestamps();
+    }
+
+}
+
+===== Project.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Project extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'category_id',
+        'title',
+        'slug',
+        'summary',
+        'description',
+        'thumbnail',
+        'demo_url',
+        'repo_url',
+        'completed_at',
+        'is_featured',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'completed_at' => 'date',
+            'is_featured' => 'boolean',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProjectImage::class)
+            ->orderBy('sort_order');
+    }
+
+    public function technologies(): BelongsToMany
+    {
+        return $this->belongsToMany(Technology::class)
+            ->withTimestamps();
+    }
+}
+
+===== ProjectImage.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ProjectImage extends Model
+{
+    protected $fillable = [
+        'project_id',
+        'image_path',
+        'caption',
+        'sort_order',
+    ];
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+}
+
+===== Setting.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Setting extends Model
+{
+    protected $fillable = [
+        'key',
+        'value',
+        'group',
+    ];
+
+    public static function getValue(
+        string $key,
+        mixed $default = null
+    ): mixed {
+        return static::where('key', $key)
+            ->value('value') ?? $default;
+    }
+
+    public static function setValue(
+        string $key,
+        mixed $value,
+        string $group = 'general'
+    ): self {
+        return static::updateOrCreate(
+            ['key' => $key],
+            [
+                'value' => $value,
+                'group' => $group,
+            ]
+        );
+    }
+}
+
+===== Skill.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Skill extends Model
+{
+    protected $fillable = ['name', 'icon'];
+
+    public function profiles(): BelongsToMany
+    {
+        return $this->belongsToMany(Profile::class)
+            ->withPivot('proficiency')
+            ->withTimestamps();
+    }
+}
+
+===== SocialLink.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class SocialLink extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'platform',
+        'url',
+        'icon',
+        'sort_order',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+===== Technology.php =====
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Technology extends Model
+{
+    protected $fillable = [
+        'name',
+        'slug',
+        'color',
+    ];
+
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class)
+            ->withTimestamps();
+    }
+}
+
+===== User.php =====
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_admin' => 'boolean',
+        ];
+    }
+
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+    public function experiences(): HasMany
+    {
+        return $this->hasMany(Experience::class);
+    }
+
+    public function educations(): HasMany
+    {
+        return $this->hasMany(Education::class);
+    }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    public function socialLinks(): HasMany
+    {
+        return $this->hasMany(SocialLink::class)
+            ->orderBy('sort_order');
+    }
+}
+
+===== DATABASE SCHEMA =====
+array:43 [
+  0 => {#7111
+    +"name": "cache_expiration_index"
+    +"sql": "CREATE INDEX "cache_expiration_index" on "cache" ("expiration")"
+  }
+  1 => {#7108
+    +"name": "cache_locks_expiration_index"
+    +"sql": "CREATE INDEX "cache_locks_expiration_index" on "cache_locks" ("expiration")"
+  }
+  2 => {#7107
+    +"name": "categories_name_unique"
+    +"sql": "CREATE UNIQUE INDEX "categories_name_unique" on "categories" ("name")"
+  }
+  3 => {#7106
+    +"name": "categories_slug_unique"
+    +"sql": "CREATE UNIQUE INDEX "categories_slug_unique" on "categories" ("slug")"
+  }
+  4 => {#7105
+    +"name": "contact_messages_status_index"
+    +"sql": "CREATE INDEX "contact_messages_status_index" on "contact_messages" ("status")"
+  }
+  5 => {#7104
+    +"name": "failed_jobs_uuid_unique"
+    +"sql": "CREATE UNIQUE INDEX "failed_jobs_uuid_unique" on "failed_jobs" ("uuid")"
+  }
+  6 => {#7112
+    +"name": "jobs_queue_index"
+    +"sql": "CREATE INDEX "jobs_queue_index" on "jobs" ("queue")"
+  }
+  7 => {#7113
+    +"name": "profile_skill_profile_id_skill_id_unique"
+    +"sql": "CREATE UNIQUE INDEX "profile_skill_profile_id_skill_id_unique" on "profile_skill" ("profile_id", "skill_id")"
+  }
+  8 => {#7089
+    +"name": "profiles_user_id_unique"
+    +"sql": "CREATE UNIQUE INDEX "profiles_user_id_unique" on "profiles" ("user_id")"
+  }
+  9 => {#7114
+    +"name": "project_technology_project_id_technology_id_unique"
+    +"sql": "CREATE UNIQUE INDEX "project_technology_project_id_technology_id_unique" on "project_technology" ("project_id", "technology_id")"
+  }
+  10 => {#7115
+    +"name": "projects_slug_unique"
+    +"sql": "CREATE UNIQUE INDEX "projects_slug_unique" on "projects" ("slug")"
+  }
+  11 => {#7116
+    +"name": "sessions_last_activity_index"
+    +"sql": "CREATE INDEX "sessions_last_activity_index" on "sessions" ("last_activity")"
+  }
+  12 => {#7117
+    +"name": "sessions_user_id_index"
+    +"sql": "CREATE INDEX "sessions_user_id_index" on "sessions" ("user_id")"
+  }
+  13 => {#7118
+    +"name": "settings_group_index"
+    +"sql": "CREATE INDEX "settings_group_index" on "settings" ("group")"
+  }
+  14 => {#7119
+    +"name": "settings_key_unique"
+    +"sql": "CREATE UNIQUE INDEX "settings_key_unique" on "settings" ("key")"
+  }
+  15 => {#7120
+    +"name": "skills_name_unique"
+    +"sql": "CREATE UNIQUE INDEX "skills_name_unique" on "skills" ("name")"
+  }
+  16 => {#7121
+    +"name": "technologies_name_unique"
+    +"sql": "CREATE UNIQUE INDEX "technologies_name_unique" on "technologies" ("name")"
+  }
+  17 => {#7122
+    +"name": "technologies_slug_unique"
+    +"sql": "CREATE UNIQUE INDEX "technologies_slug_unique" on "technologies" ("slug")"
+  }
+  18 => {#7123
+    +"name": "users_email_unique"
+    +"sql": "CREATE UNIQUE INDEX "users_email_unique" on "users" ("email")"
+  }
+  19 => {#7124
+    +"name": "cache"
+    +"sql": "CREATE TABLE "cache" ("key" varchar not null, "value" text not null, "expiration" integer not null, primary key ("key"))"
+  }
+  20 => {#7125
+    +"name": "cache_locks"
+    +"sql": "CREATE TABLE "cache_locks" ("key" varchar not null, "owner" varchar not null, "expiration" integer not null, primary key ("key"))"
+  }
+  21 => {#7126
+    +"name": "categories"
+    +"sql": "CREATE TABLE "categories" ("id" integer primary key autoincrement not null, "name" varchar not null, "slug" varchar not null, "description" text, "created_at" datetime, "updated_at" datetime)"
+  }
+  22 => {#7127
+    +"name": "certificates"
+    +"sql": "CREATE TABLE "certificates" ("id" integer primary key autoincrement not null, "user_id" integer not null, "title" varchar not null, "issuer" varchar not null, "issue_date" date not null, "credential_id" varchar, "credential_url" varchar, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade)"
+  }
+  23 => {#7128
+    +"name": "contact_messages"
+    +"sql": "CREATE TABLE "contact_messages" ("id" integer primary key autoincrement not null, "name" varchar not null, "email" varchar not null, "phone" varchar, "subject" varchar not null, "message" text not null, "status" varchar not null default 'new', "created_at" datetime, "updated_at" datetime)"
+  }
+  24 => {#7129
+    +"name": "educations"
+    +"sql": "CREATE TABLE "educations" ("id" integer primary key autoincrement not null, "user_id" integer not null, "institution" varchar not null, "degree" varchar not null, "field_of_study" varchar not null, "start_date" date not null, "end_date" date, "grade" varchar, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade)"
+  }
+  25 => {#7130
+    +"name": "experiences"
+    +"sql": "CREATE TABLE "experiences" ("id" integer primary key autoincrement not null, "user_id" integer not null, "company_name" varchar not null, "role" varchar not null, "location" varchar, "start_date" date not null, "end_date" date, "is_current" tinyint(1) not null default '0', "description" text, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade)"
+  }
+  26 => {#7131
+    +"name": "failed_jobs"
+    +"sql": "CREATE TABLE "failed_jobs" ("id" integer primary key autoincrement not null, "uuid" varchar not null, "connection" text not null, "queue" text not null, "payload" text not null, "exception" text not null, "failed_at" datetime not null default CURRENT_TIMESTAMP)"
+  }
+  27 => {#7132
+    +"name": "job_batches"
+    +"sql": "CREATE TABLE "job_batches" ("id" varchar not null, "name" varchar not null, "total_jobs" integer not null, "pending_jobs" integer not null, "failed_jobs" integer not null, "failed_job_ids" text not null, "options" text, "cancelled_at" integer, "created_at" integer not null, "finished_at" integer, primary key ("id"))"
+  }
+  28 => {#7133
+    +"name": "jobs"
+    +"sql": "CREATE TABLE "jobs" ("id" integer primary key autoincrement not null, "queue" varchar not null, "payload" text not null, "attempts" integer not null, "reserved_at" integer, "available_at" integer not null, "created_at" integer not null)"
+  }
+  29 => {#7134
+    +"name": "migrations"
+    +"sql": "CREATE TABLE "migrations" ("id" integer primary key autoincrement not null, "migration" varchar not null, "batch" integer not null)"
+  }
+  30 => {#7135
+    +"name": "password_reset_tokens"
+    +"sql": "CREATE TABLE "password_reset_tokens" ("email" varchar not null, "token" varchar not null, "created_at" datetime, primary key ("email"))"
+  }
+  31 => {#7136
+    +"name": "profile_skill"
+    +"sql": "CREATE TABLE "profile_skill" ("id" integer primary key autoincrement not null, "profile_id" integer not null, "skill_id" integer not null, "proficiency" integer not null default '80', "created_at" datetime, "updated_at" datetime, foreign key("profile_id") references "profiles"("id") on delete cascade, foreign key("skill_id") references "skills"("id") on delete cascade)"
+  }
+  32 => {#7137
+    +"name": "profiles"
+    +"sql": "CREATE TABLE "profiles" ("id" integer primary key autoincrement not null, "user_id" integer not null, "job_title" varchar not null, "bio" text, "avatar" varchar, "cv_file" varchar, "phone" varchar, "location" varchar, "is_available_for_hire" tinyint(1) not null default '1', "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade)"
+  }
+  33 => {#7138
+    +"name": "project_images"
+    +"sql": "CREATE TABLE "project_images" ("id" integer primary key autoincrement not null, "project_id" integer not null, "image_path" varchar not null, "caption" varchar, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("project_id") references "projects"("id") on delete cascade)"
+  }
+  34 => {#7139
+    +"name": "project_technology"
+    +"sql": "CREATE TABLE "project_technology" ("id" integer primary key autoincrement not null, "project_id" integer not null, "technology_id" integer not null, "created_at" datetime, "updated_at" datetime, foreign key("project_id") references "projects"("id") on delete cascade, foreign key("technology_id") references "technologies"("id") on delete cascade)"
+  }
+  35 => {#7140
+    +"name": "projects"
+    +"sql": "CREATE TABLE "projects" ("id" integer primary key autoincrement not null, "user_id" integer not null, "category_id" integer not null, "title" varchar not null, "slug" varchar not null, "summary" varchar not null, "description" text not null, "thumbnail" varchar, "demo_url" varchar, "repo_url" varchar, "completed_at" date, "is_featured" tinyint(1) not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("category_id") references "categories"("id") on delete restrict)"
+  }
+  36 => {#7141
+    +"name": "sessions"
+    +"sql": "CREATE TABLE "sessions" ("id" varchar not null, "user_id" integer, "ip_address" varchar, "user_agent" text, "payload" text not null, "last_activity" integer not null, primary key ("id"))"
+  }
+  37 => {#7142
+    +"name": "settings"
+    +"sql": "CREATE TABLE "settings" ("id" integer primary key autoincrement not null, "key" varchar not null, "value" text, "group" varchar not null default 'general', "created_at" datetime, "updated_at" datetime)"
+  }
+  38 => {#7143
+    +"name": "skills"
+    +"sql": "CREATE TABLE "skills" ("id" integer primary key autoincrement not null, "name" varchar not null, "icon" varchar, "created_at" datetime, "updated_at" datetime)"
+  }
+  39 => {#7144
+    +"name": "social_links"
+    +"sql": "CREATE TABLE "social_links" ("id" integer primary key autoincrement not null, "user_id" integer not null, "platform" varchar not null, "url" varchar not null, "icon" varchar, "sort_order" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade)"
+  }
+  40 => {#7145
+    +"name": "sqlite_sequence"
+    +"sql": "CREATE TABLE sqlite_sequence(name,seq)"
+  }
+  41 => {#7146
+    +"name": "technologies"
+    +"sql": "CREATE TABLE "technologies" ("id" integer primary key autoincrement not null, "name" varchar not null, "slug" varchar not null, "color" varchar, "created_at" datetime, "updated_at" datetime)"
+  }
+  42 => {#7147
+    +"name": "users"
+    +"sql": "CREATE TABLE "users" ("id" integer primary key autoincrement not null, "name" varchar not null, "email" varchar not null, "email_verified_at" datetime, "password" varchar not null, "remember_token" varchar, "created_at" datetime, "updated_at" datetime, "is_admin" tinyint(1) not null default '0')"
+  }
+] // vendor\psy\psysh\src\ExecutionClosure.php(41) : eval()'d code:1
+
+===== ROUTES =====
+
+  GET|HEAD        / ...................................................................... portfolio.index ظ║ PortfolioController@index
+  POST            contact ................................................. portfolio.contact.store ظ║ PortfolioContactController@store
+  GET|HEAD        dashboard .................................................... dashboard.index ظ║ Dashboard\DashboardController@index
+  GET|HEAD        dashboard/categories ............................... dashboard.categories.index ظ║ Dashboard\CategoryController@index
+  POST            dashboard/categories ............................... dashboard.categories.store ظ║ Dashboard\CategoryController@store
+  GET|HEAD        dashboard/categories/create ...................... dashboard.categories.create ظ║ Dashboard\CategoryController@create
+  PUT|PATCH       dashboard/categories/{category} .................. dashboard.categories.update ظ║ Dashboard\CategoryController@update
+  DELETE          dashboard/categories/{category} ................ dashboard.categories.destroy ظ║ Dashboard\CategoryController@destroy
+  GET|HEAD        dashboard/categories/{category}/edit ................. dashboard.categories.edit ظ║ Dashboard\CategoryController@edit
+  GET|HEAD        dashboard/certificates ........................ dashboard.certificates.index ظ║ Dashboard\CertificateController@index
+  POST            dashboard/certificates ........................ dashboard.certificates.store ظ║ Dashboard\CertificateController@store
+  GET|HEAD        dashboard/certificates/create ............... dashboard.certificates.create ظ║ Dashboard\CertificateController@create
+  PUT|PATCH       dashboard/certificates/{certificate} ........ dashboard.certificates.update ظ║ Dashboard\CertificateController@update
+  DELETE          dashboard/certificates/{certificate} ...... dashboard.certificates.destroy ظ║ Dashboard\CertificateController@destroy
+  GET|HEAD        dashboard/certificates/{certificate}/edit ....... dashboard.certificates.edit ظ║ Dashboard\CertificateController@edit
+  GET|HEAD        dashboard/educations .............................. dashboard.educations.index ظ║ Dashboard\EducationController@index
+  POST            dashboard/educations .............................. dashboard.educations.store ظ║ Dashboard\EducationController@store
+  GET|HEAD        dashboard/educations/create ..................... dashboard.educations.create ظ║ Dashboard\EducationController@create
+  PUT|PATCH       dashboard/educations/{education} ................ dashboard.educations.update ظ║ Dashboard\EducationController@update
+  DELETE          dashboard/educations/{education} .............. dashboard.educations.destroy ظ║ Dashboard\EducationController@destroy
+  GET|HEAD        dashboard/educations/{education}/edit ............... dashboard.educations.edit ظ║ Dashboard\EducationController@edit
+  GET|HEAD        dashboard/experiences ........................... dashboard.experiences.index ظ║ Dashboard\ExperienceController@index
+  POST            dashboard/experiences ........................... dashboard.experiences.store ظ║ Dashboard\ExperienceController@store
+  GET|HEAD        dashboard/experiences/create .................. dashboard.experiences.create ظ║ Dashboard\ExperienceController@create
+  PUT|PATCH       dashboard/experiences/{experience} ............ dashboard.experiences.update ظ║ Dashboard\ExperienceController@update
+  DELETE          dashboard/experiences/{experience} .......... dashboard.experiences.destroy ظ║ Dashboard\ExperienceController@destroy
+  GET|HEAD        dashboard/experiences/{experience}/edit ........... dashboard.experiences.edit ظ║ Dashboard\ExperienceController@edit
+  GET|HEAD        dashboard/messages ............................. dashboard.messages.index ظ║ Dashboard\ContactMessageController@index
+  GET|HEAD        dashboard/messages/{message} ..................... dashboard.messages.show ظ║ Dashboard\ContactMessageController@show
+  PUT|PATCH       dashboard/messages/{message} ................. dashboard.messages.update ظ║ Dashboard\ContactMessageController@update
+  DELETE          dashboard/messages/{message} ............... dashboard.messages.destroy ظ║ Dashboard\ContactMessageController@destroy
+  GET|HEAD        dashboard/profile ........................................ dashboard.profile.edit ظ║ Dashboard\ProfileController@edit
+  PUT             dashboard/profile .................................... dashboard.profile.update ظ║ Dashboard\ProfileController@update
+  GET|HEAD        dashboard/projects .................................... dashboard.projects.index ظ║ Dashboard\ProjectController@index
+  POST            dashboard/projects .................................... dashboard.projects.store ظ║ Dashboard\ProjectController@store
+  GET|HEAD        dashboard/projects/create ........................... dashboard.projects.create ظ║ Dashboard\ProjectController@create
+  PUT|PATCH       dashboard/projects/{project} ........................ dashboard.projects.update ظ║ Dashboard\ProjectController@update
+  DELETE          dashboard/projects/{project} ...................... dashboard.projects.destroy ظ║ Dashboard\ProjectController@destroy
+  GET|HEAD        dashboard/projects/{project}/edit ....................... dashboard.projects.edit ظ║ Dashboard\ProjectController@edit
+  GET|HEAD        dashboard/projects/{project}/images ....... dashboard.projects.images.index ظ║ Dashboard\ProjectImageController@index
+  POST            dashboard/projects/{project}/images ....... dashboard.projects.images.store ظ║ Dashboard\ProjectImageController@store
+  PUT             dashboard/projects/{project}/images/{image} dashboard.projects.images.update ظ║ Dashboard\ProjectImageController@updظخ
+  DELETE          dashboard/projects/{project}/images/{image} dashboard.projects.images.destroy ظ║ Dashboard\ProjectImageController@deظخ
+  GET|HEAD        dashboard/settings .................................... dashboard.settings.index ظ║ Dashboard\SettingController@index
+  PUT             dashboard/settings .................................. dashboard.settings.update ظ║ Dashboard\SettingController@update
+  GET|HEAD        dashboard/skills .......................................... dashboard.skills.index ظ║ Dashboard\SkillController@index
+  POST            dashboard/skills .......................................... dashboard.skills.store ظ║ Dashboard\SkillController@store
+  GET|HEAD        dashboard/skills/create ................................. dashboard.skills.create ظ║ Dashboard\SkillController@create
+  PUT|PATCH       dashboard/skills/{skill} ................................ dashboard.skills.update ظ║ Dashboard\SkillController@update
+  DELETE          dashboard/skills/{skill} .............................. dashboard.skills.destroy ظ║ Dashboard\SkillController@destroy
+  GET|HEAD        dashboard/skills/{skill}/edit ............................... dashboard.skills.edit ظ║ Dashboard\SkillController@edit
+  GET|HEAD        dashboard/social-links ......................... dashboard.social-links.index ظ║ Dashboard\SocialLinkController@index
+  POST            dashboard/social-links ......................... dashboard.social-links.store ظ║ Dashboard\SocialLinkController@store
+  GET|HEAD        dashboard/social-links/create ................ dashboard.social-links.create ظ║ Dashboard\SocialLinkController@create
+  PUT|PATCH       dashboard/social-links/{socialLink} .......... dashboard.social-links.update ظ║ Dashboard\SocialLinkController@update
+  DELETE          dashboard/social-links/{socialLink} ........ dashboard.social-links.destroy ظ║ Dashboard\SocialLinkController@destroy
+  GET|HEAD        dashboard/social-links/{socialLink}/edit ......... dashboard.social-links.edit ظ║ Dashboard\SocialLinkController@edit
+  GET|HEAD        dashboard/technologies ......................... dashboard.technologies.index ظ║ Dashboard\TechnologyController@index
+  POST            dashboard/technologies ......................... dashboard.technologies.store ظ║ Dashboard\TechnologyController@store
+  GET|HEAD        dashboard/technologies/create ................ dashboard.technologies.create ظ║ Dashboard\TechnologyController@create
+  PUT|PATCH       dashboard/technologies/{technology} .......... dashboard.technologies.update ظ║ Dashboard\TechnologyController@update
+  DELETE          dashboard/technologies/{technology} ........ dashboard.technologies.destroy ظ║ Dashboard\TechnologyController@destroy
+  GET|HEAD        dashboard/technologies/{technology}/edit ......... dashboard.technologies.edit ظ║ Dashboard\TechnologyController@edit
+  POST            language ....................................................................... language.update ظ║ routes/web.php:29
+  GET|HEAD        login .......................................................................... login ظ║ Auth\LoginController@create
+  POST            login ..................................................................... login.store ظ║ Auth\LoginController@store
+  GET|HEAD        login/failed .......................................................................................... login.failed
+  POST            logout ....................................................................... logout ظ║ Auth\LoginController@destroy
+  GET|HEAD        projects/{slug} ................................................. portfolio.projects.show ظ║ PortfolioController@show
+
+                                                                                                                   Showing [69] routes
+

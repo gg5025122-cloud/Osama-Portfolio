@@ -1,0 +1,308 @@
+/* ========================================
+   Editorial Monolith + Bento Studio Tokens
+   Inspired by Swiss Print, Awwwards Bento,
+   Linear, Vercel & Studio Freight
+======================================== */
+
+@theme {
+    --font-sans:
+        'Inter',
+        'Alexandria',
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        sans-serif;
+
+    --font-display:
+        'Space Grotesk',
+        'Alexandria',
+        ui-sans-serif,
+        system-ui,
+        sans-serif;
+
+    --font-serif:
+        'Instrument Serif',
+        Georgia,
+        serif;
+
+    --font-arabic:
+        'Alexandria',
+        ui-sans-serif,
+        system-ui,
+        sans-serif;
+
+    --font-mono:
+        'JetBrains Mono',
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+}
+
+
+/* ========================================
+   Dark Theme — Carbon & Vermilion
+======================================== */
+
+:root,
+html[data-theme="dark"] {
+
+    /* Signature Accent: Azure & Cyan */
+    --accent: #4f46e5;
+    --accent-hover: #6366f1;
+    --accent-soft: rgba(79, 70, 229, 0.16);
+    --accent-border: rgba(99, 102, 241, 0.48);
+    --accent-alt: #22d3ee;
+    --accent-alt-soft: rgba(34, 211, 238, 0.12);
+
+    /* Portfolio Canvas */
+    --portfolio-bg: #0c0b0a;
+    --portfolio-bg-alt: #11100e;
+    --portfolio-panel: #161412;
+    --portfolio-surface: #1e1b18;
+    --portfolio-border: #2a2622;
+    --portfolio-border-strong: #3d3730;
+    --portfolio-glass: rgba(12, 11, 10, 0.88);
+
+    --portfolio-text: #f5f2eb;
+    --portfolio-text-secondary: #d5cfc3;
+    --portfolio-muted: #938b7f;
+    --portfolio-accent: #4f46e5;
+    --portfolio-accent-alt: #22d3ee;
+    --portfolio-contrast-bg: #f5f2eb;
+    --portfolio-contrast-text: #0c0b0a;
+
+    /* Auth */
+    --auth-bg: #0c0b0a;
+    --auth-panel: #141210;
+    --auth-border: #2a2622;
+    --auth-text: #f5f2eb;
+    --auth-label: #d5cfc3;
+    --auth-muted: #938b7f;
+    --auth-accent: #4f46e5;
+    --auth-danger: #ff6b6b;
+    --auth-brand-bg: #161412;
+    --auth-brand-text: #f5f2eb;
+    --auth-brand-muted: #b0a89b;
+    --auth-brand-accent: #22d3ee;
+
+}
+
+
+/* ========================================
+   Light Theme — Warm Alabaster & Ink
+======================================== */
+
+html[data-theme="light"] {
+
+    /* Signature Accent: Azure & Cyan */
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --accent-border: rgba(37, 99, 235, 0.32);
+    --accent-alt: #0891b2;
+    --accent-alt-soft: rgba(8, 145, 178, 0.10);
+
+    /* Portfolio Canvas */
+    --portfolio-bg: #f4f1ea;
+    --portfolio-bg-alt: #ece7dc;
+    --portfolio-panel: #faf8f3;
+    --portfolio-surface: #e7e1d4;
+    --portfolio-border: #d5cec0;
+    --portfolio-border-strong: #b9b09f;
+    --portfolio-glass: rgba(244, 241, 234, 0.90);
+
+    --portfolio-text: #12110f;
+    --portfolio-text-secondary: #2e2a24;
+    --portfolio-muted: #5c564c;
+    --portfolio-accent: #2563eb;
+    --portfolio-accent-alt: #0891b2;
+    --portfolio-contrast-bg: #12110f;
+    --portfolio-contrast-text: #f4f1ea;
+
+    /* Auth */
+    --auth-bg: #f4f1ea;
+    --auth-panel: #faf8f3;
+    --auth-border: #d5cec0;
+    --auth-text: #12110f;
+    --auth-label: #2e2a24;
+    --auth-muted: #5c564c;
+    --auth-accent: #2563eb;
+    --auth-danger: #b91c1c;
+    --auth-brand-bg: #12110f;
+    --auth-brand-text: #f4f1ea;
+    --auth-brand-muted: #b0a89b;
+    --auth-brand-accent: #f05a36;
+
+}
+
+
+/* ========================================
+   Browser Color Scheme
+======================================== */
+
+html[data-theme="dark"] .portfolio-page,
+html[data-theme="dark"] .auth-page {
+    color-scheme: dark;
+}
+
+html[data-theme="light"] .portfolio-page,
+html[data-theme="light"] .auth-page {
+    color-scheme: light;
+}
+
+
+/* ========================================
+   Typography Rules
+======================================== */
+
+.font-display {
+    font-family: var(--font-display);
+}
+
+.font-editorial {
+    font-family: var(--font-serif);
+    font-style: italic;
+}
+
+html[lang="ar"] body,
+html[lang="ar"] .font-display,
+html[lang="ar"] .font-editorial {
+    font-family: var(--font-arabic);
+    font-style: normal;
+}
+
+html[lang="ar"] :is(h1, h2, h3, h4, .tracking-tight, .tracking-wider, .tracking-widest) {
+    letter-spacing: 0 !important;
+}
+
+
+/* ========================================
+   Light Mode Palette Safety Mapping
+======================================== */
+
+html[data-theme="light"] .portfolio-page {
+    --color-slate-950: #f4f1ea;
+    --color-slate-900: #faf8f3;
+    --color-slate-800: #e7e1d4;
+    --color-slate-700: #d5cec0;
+    --color-slate-600: #4c463e;
+    --color-slate-500: #5c564c;
+    --color-slate-400: #5c564c;
+    --color-slate-300: #2e2a24;
+    --color-slate-200: #1f1c18;
+    --color-slate-100: #12110f;
+    --color-slate-50: #12110f;
+    --color-emerald-400: #047857;
+    --color-amber-400: #9c6b12;
+    --color-red-400: #b91c1c;
+}
+
+
+/* ========================================
+   Flatpickr Localized Calendar
+======================================== */
+
+.app-date-input {
+    cursor: text;
+    font-variant-numeric: tabular-nums;
+}
+
+.flatpickr-calendar {
+    font-family: inherit;
+    border-radius: 0.375rem;
+    z-index: 10000;
+    overflow: hidden;
+}
+
+.flatpickr-calendar .flatpickr-day {
+    border-radius: 0.25rem;
+}
+
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar .flatpickr-day.selected:focus {
+    background: #d9411e;
+    border-color: #d9411e;
+    color: #ffffff;
+}
+
+.flatpickr-calendar .flatpickr-day.today {
+    border-color: #f05a36;
+}
+
+html[data-theme="light"] .flatpickr-calendar {
+    background: #faf8f3;
+    border: 1px solid #d5cec0;
+    box-shadow: 0 18px 40px -12px rgb(18 17 15 / 0.16);
+    color-scheme: light;
+}
+
+html[data-theme="dark"] .flatpickr-calendar {
+    background: #161412;
+    border: 1px solid #2a2622;
+    box-shadow: 0 18px 45px -10px rgb(0 0 0 / 0.65);
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-months,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-month,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-weekdays {
+    background: #161412;
+    color: #f5f2eb;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-current-month,
+html[data-theme="dark"] .flatpickr-calendar .numInput {
+    color: #f5f2eb;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-monthDropdown-months,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-monthDropdown-months option {
+    background: #161412;
+    color: #f5f2eb;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-weekday {
+    color: #938b7f;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-prev-month,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-next-month {
+    color: #d5cfc3;
+    fill: #d5cfc3;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-day {
+    color: #f5f2eb;
+    background: transparent;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-day.prevMonthDay,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-day.nextMonthDay,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-day.flatpickr-disabled {
+    color: #4f4942;
+}
+
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-day:not(.flatpickr-disabled):hover,
+html[data-theme="dark"] .flatpickr-calendar .flatpickr-day:not(.flatpickr-disabled):focus {
+    background: #2a2622;
+    border-color: #2a2622;
+}
+
+html[data-theme="dark"] .flatpickr-calendar.arrowTop::before {
+    border-bottom-color: #2a2622;
+}
+
+html[data-theme="dark"] .flatpickr-calendar.arrowTop::after {
+    border-bottom-color: #161412;
+}
+
+html[data-theme="dark"] .flatpickr-calendar.arrowBottom::before {
+    border-top-color: #2a2622;
+}
+
+html[data-theme="dark"] .flatpickr-calendar.arrowBottom::after {
+    border-top-color: #161412;
+}
