@@ -217,6 +217,7 @@ Administrator dashboard:
 ```text
 /dashboard
 ```
+Ev
 
 > If the project directory still has its previous name, rename the folder inside your Herd directory and run `herd link` if needed.
 
