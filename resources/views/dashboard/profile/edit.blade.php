@@ -24,6 +24,12 @@
 
         @endif
 
+        @if (session('password_success'))
+
+            <x-ui.alert type="success">{{ __(session('password_success')) }}</x-ui.alert>
+
+        @endif
+
         <form action="{{ route('dashboard.profile.update') }}"
               method="POST"
               enctype="multipart/form-data"
@@ -64,6 +70,8 @@
             </div>
 
         </form>
+
+        @include('dashboard.profile.sections.password')
 
     </div>
 

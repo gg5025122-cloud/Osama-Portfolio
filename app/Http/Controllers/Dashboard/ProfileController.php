@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\UpdateProfileRequest;
+use App\Http\Requests\Dashboard\UpdatePasswordRequest;
 use App\Models\Profile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -109,5 +111,28 @@ class ProfileController extends Controller
         return redirect()
             ->route('dashboard.profile.edit')
             ->with('success', __('Profile updated successfully.'));
+    }
+
+    public function updatePassword(
+        UpdatePasswordRequest $request
+    ): RedirectResponse {
+        $user = $request->user();
+
+        Auth::logoutOtherDevices(
+            $request->validated('current_password')
+        );
+
+        $user->update([
+            'password' => $request->validated('password'),
+        ]);
+
+        $request->session()->regenerate();
+
+        return redirect()
+            ->route('dashboard.profile.edit')
+            ->with(
+                'password_success',
+                __('Password changed successfully.')
+            );
     }
 }

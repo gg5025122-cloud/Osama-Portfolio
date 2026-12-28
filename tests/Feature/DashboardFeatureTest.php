@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\ContactMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class DashboardFeatureTest extends TestCase
@@ -75,6 +76,71 @@ class DashboardFeatureTest extends TestCase
                 ($response->headers->get('Location') ?? 'None')
             );
         }
+    }
+
+    public function test_administrator_can_change_password(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'password' => Hash::make('OldPassword123!'),
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('dashboard.profile.password.update'), [
+                'current_password' => 'OldPassword123!',
+                'password' => 'NewPassword456!',
+                'password_confirmation' => 'NewPassword456!',
+            ])
+            ->assertRedirect(route('dashboard.profile.edit'))
+            ->assertSessionHas('password_success');
+
+        $admin->refresh();
+
+        $this->assertTrue(
+            Hash::check('NewPassword456!', $admin->password)
+        );
+    }
+
+    public function test_password_change_requires_correct_current_password(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'password' => Hash::make('OldPassword123!'),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('dashboard.profile.edit'))
+            ->put(route('dashboard.profile.password.update'), [
+                'current_password' => 'WrongPassword123!',
+                'password' => 'NewPassword456!',
+                'password_confirmation' => 'NewPassword456!',
+            ])
+            ->assertRedirect(route('dashboard.profile.edit'))
+            ->assertSessionHasErrors('current_password');
+
+        $admin->refresh();
+
+        $this->assertTrue(
+            Hash::check('OldPassword123!', $admin->password)
+        );
+    }
+
+    public function test_password_change_rejects_weak_or_unconfirmed_password(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'password' => Hash::make('OldPassword123!'),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('dashboard.profile.edit'))
+            ->put(route('dashboard.profile.password.update'), [
+                'current_password' => 'OldPassword123!',
+                'password' => 'weak',
+                'password_confirmation' => 'different',
+            ])
+            ->assertRedirect(route('dashboard.profile.edit'))
+            ->assertSessionHasErrors('password');
     }
 
     public function test_administrator_can_update_settings(): void
