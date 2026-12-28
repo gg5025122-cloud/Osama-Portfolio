@@ -218,7 +218,6 @@ Administrator dashboard:
 /dashboard
 ```
 
-
 > If the project directory still has its previous name, rename the folder inside your Herd directory and run `herd link` if needed.
 
 ## Testing
@@ -265,4 +264,3 @@ to a public repository.
 Osama Mohammed Naji Sharyan (أسامة محمد ناجي شريان)
 
 Personal Portfolio and Portfolio Management System
-Everything up-to-date
